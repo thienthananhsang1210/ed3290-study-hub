@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.vite/
+*.local
+*.pdf
+*.docx
+playwright-report/
+test-results/
