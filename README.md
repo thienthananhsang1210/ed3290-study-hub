@@ -2,6 +2,8 @@
 
 Website ôn thi cá nhân cho học phần Công nghệ dạy học, Đại học Bách khoa Hà Nội. Lộ trình đi từ hiểu khái niệm và phân biệt đến phân tích tình huống, viết tự luận và thi thử.
 
+[Mở ED3290 Study Hub trên GitHub Pages](https://thienthananhsang1210.github.io/ed3290-study-hub/)
+
 ## Cài đặt và phát triển
 
 Yêu cầu Node.js 22.12+ và npm. Chạy các lệnh sau trong thư mục dự án.
