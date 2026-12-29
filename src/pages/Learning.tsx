@@ -55,7 +55,7 @@ export function Learning({ id, state, update }: { id: string; state: Progress; u
       <h3>Bảng so sánh</h3><CompareTable rows={lesson.comparison}/></section>
     <section className="panel article-panel"><h2>Lỗi thường gặp</h2><ul>{lesson.pitfalls.map((p) => <li key={p}>{p}</li>)}</ul><References refs={lesson.refs} open/></section>
     <section className="panel article-panel"><h2>Kiểm tra nhanh</h2><ObjectiveBox key={question.id} question={question} update={update}/></section>
-    <section className="panel article-panel"><h2>Tự luận liên quan</h2><WrittenBox key={written.id} question={written} update={update}/></section>
+    <section className="panel article-panel"><h2>Tự luận liên quan</h2><WrittenBox key={written.id} question={written} text={state.writtenDrafts?.[written.id]} saved={state.ai?.[written.id]} update={update}/></section>
     <div className="action-row"><button className={complete ? 'button secondary' : 'button primary'} onClick={() => update((p) => ({
       ...p, completed: complete ? p.completed.filter((i) => i !== lesson.id) : [...new Set([...p.completed,lesson.id])],
     }))}><Check size={17}/>{complete ? 'Đã hoàn thành · Bỏ đánh dấu' : 'Đánh dấu hoàn thành'}</button>
@@ -91,7 +91,7 @@ export function GuidedLearning({ id, state, update }: { id: string; state: Progr
         continueLabel={progress.remedial ? 'Quay lại câu chính' : 'Tiếp theo'}
         onMiss={() => setGuide({ misses: progress.misses+1 })}
         onCorrect={() => setGuide(progress.remedial ? { remedial: false, misses: 0 } : { step: progress.step+1, misses: 0 })}/>
-        : <WrittenBox key={question.id} question={question} update={update} onDone={() => setGuide({ done: true })}/>}
+        : <WrittenBox key={question.id} question={question} text={state.writtenDrafts?.[question.id]} saved={state.ai?.[question.id]} update={update} onDone={() => setGuide({ done: true })}/>}
       {'choices' in question && !progress.remedial && progress.misses >= 2 &&
         <div className="hint"><Lightbulb size={18}/><div><p>Hãy thử một câu cơ sở liên quan trước khi quay lại câu này.</p>
           <button className="button secondary" onClick={() => setGuide({ remedial: true, misses: 0 })}>Mở câu củng cố</button></div></div>}

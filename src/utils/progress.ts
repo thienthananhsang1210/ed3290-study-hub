@@ -2,6 +2,8 @@ import type { ChapterId, Objective, Question } from '../types/study'
 import { exams } from '../data/exams'
 import { bankQuestions, flashcards } from '../data/bank'
 import { lessons } from '../data/lessons'
+import { edWrittenIds, getRubric } from '../data/grading'
+import { validEssay, validSavedGrade, type SavedGrade } from './grading'
 
 export const STORAGE_KEY = 'ed3290.study-hub.v1'
 export const DAY = 86400000
@@ -15,6 +17,8 @@ export type Progress = {
   version: 1; theme: 'light' | 'dark'; completed: string[]; lastLesson: string | null
   practices: Record<string, PracticeLog>; cards: Record<string, Review>
   guides: Record<string, Guided>; draft: Draft | null; history: Result[]
+  ai?: Record<string, SavedGrade[]>
+  writtenDrafts?: Record<string, string>
 }
 
 export function initialProgress(): Progress {
@@ -78,7 +82,20 @@ export function parseProgress(json: string): Progress {
   }
   const ids = candidate.history.map((r) => r.id)
   if (new Set(ids).size !== ids.length || (candidate.draft && ids.includes((candidate.draft as Draft).id))) throw new Error('Tệp chứa phiên thi trùng.')
+  if (candidate.ai !== undefined && (!obj(candidate.ai) || !Object.entries(candidate.ai).every(([id, entries]) => {
+    const rubric = getRubric('ed3290', id)
+    return rubric && Array.isArray(entries) && entries.every((entry) => validSavedGrade(entry, rubric))
+  }))) throw new Error('Dữ liệu chấm AI của ED3290 không hợp lệ.')
+  if (candidate.writtenDrafts !== undefined && (!obj(candidate.writtenDrafts) ||
+    !Object.entries(candidate.writtenDrafts).every(([id, draft]) => edWrittenIds.has(id) && validEssay(draft)))) {
+    throw new Error('Bản nháp tự luận ED3290 không hợp lệ.')
+  }
   return candidate as Progress
+}
+
+export function saveEdGrade(progress: Progress, id: string, grade: SavedGrade): Progress {
+  const existing = progress.ai?.[id] ?? []
+  return { ...progress, ai: { ...progress.ai, [id]: [...existing, grade] } }
 }
 
 export function schedule(previous: Review | undefined, rating: Rating, now = Date.now()): Review {

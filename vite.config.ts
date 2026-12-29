@@ -5,4 +5,5 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   base: process.env.PAGES_BASE || './',
   plugins: [react(), tailwindcss()],
+  build: { rollupOptions: { output: { manualChunks: { 'react-vendor': ['react', 'react-dom'] } } } },
 })

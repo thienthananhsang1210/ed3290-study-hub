@@ -3,6 +3,8 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Clock3, FileText, History, Save } 
 import { exams } from '../data/exams'
 import type { Exam } from '../types/study'
 import { Empty, href, LinkButton, ModelAnswer, PageTitle, References, vnDate } from '../components/ui'
+import { GradingPanel } from '../components/GradingPanel'
+import { saveEdGrade } from '../utils/progress'
 import type { UpdateProgress } from '../hooks/useProgress'
 import { finishExam, remaining, type Draft, type Progress } from '../utils/progress'
 
@@ -151,6 +153,9 @@ export function Results({ id,state,update }: { id: string; state: Progress; upda
           }) }))
         }}><option value={0}>Chưa có</option><option value={0.5}>Có một phần</option><option value={1}>Đủ ý</option></select>
       </label>)}</fieldset>
+      <GradingPanel course="ed3290" id={question.id} essay={result.answers[i]}
+        saved={[...(state.ai?.[question.id] ?? [])].reverse().find((entry) => entry.essay === result.answers[i])}
+        onSave={(entry) => update((p) => saveEdGrade(p, question.id, entry))}/>
     </section>)}
   </div>
 }

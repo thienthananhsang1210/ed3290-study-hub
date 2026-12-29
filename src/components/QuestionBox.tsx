@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { ArrowRight, Lightbulb, RotateCcw } from 'lucide-react'
 import type { Objective, Written } from '../types/study'
 import type { UpdateProgress } from '../hooks/useProgress'
-import { logPractice } from '../utils/progress'
+import { logPractice, saveEdGrade } from '../utils/progress'
+import { MAX_ESSAY_LENGTH, type SavedGrade } from '../utils/grading'
+import { GradingPanel } from './GradingPanel'
 import { ModelAnswer, References, Status } from './ui'
 
 export function ObjectiveBox({ question, update, guided = false, onCorrect, onMiss, showMoreHint = false, continueLabel = 'Tiếp theo' }: {
@@ -51,13 +53,16 @@ export function ObjectiveBox({ question, update, guided = false, onCorrect, onMi
   </div>
 }
 
-export function WrittenBox({ question, update, onDone }: { question: Written; update: UpdateProgress; onDone?: () => void }) {
-  const [text,setText] = useState('')
+export function WrittenBox({ question, update, onDone, saved, text = '' }: {
+  question: Written; update: UpdateProgress; onDone?: () => void; saved?: SavedGrade[]; text?: string
+}) {
   const [revealed,setRevealed] = useState(false)
+  const write = (value: string) => update((p) => ({ ...p, writtenDrafts: { ...p.writtenDrafts, [question.id]: value } }))
   return <div className="written-box">
     <p className="written-prompt">{question.prompt}</p>
     <label className="field-label" htmlFor={`outline-${question.id}`}>Dàn ý của bạn</label>
-    <textarea id={`outline-${question.id}`} rows={6} value={text} onChange={(e) => setText(e.target.value)} placeholder="Bắt đầu bằng khái niệm, sau đó viết luận điểm, minh chứng và kết luận…" />
+    <textarea id={`outline-${question.id}`} rows={6} value={text} maxLength={MAX_ESSAY_LENGTH} onChange={(e) => write(e.target.value)} placeholder="Bắt đầu bằng khái niệm, sau đó viết luận điểm, minh chứng và kết luận…" />
+    {text && <p className="save-line">Bản nháp được lưu trên thiết bị này.</p>}
     <div className="action-row">
       <button className="button primary" onClick={() => {
         if (!revealed) { update((p) => logPractice(p,question,null)); setRevealed(true) }
@@ -68,5 +73,10 @@ export function WrittenBox({ question, update, onDone }: { question: Written; up
       <fieldset className="writing-check"><legend>Checklist tự rà</legend>{question.rubric.map(({ label }) => <label key={label}><input type="checkbox"/> {label}</label>)}</fieldset>
       {onDone && <button className="button primary" onClick={onDone}>Hoàn thành bài <ArrowRight size={17}/></button>}</>
       : <References refs={question.refs}/>}
+    <GradingPanel course="ed3290" id={question.id} essay={text} saved={saved && [...saved].reverse().find((entry) => entry.essay === text)}
+      onSave={(entry) => update((p) => saveEdGrade(p, question.id, entry))}/>
+    {!!saved?.length && !text && <details className="inline-hint"><summary>Bài đã chấm AI gần nhất</summary>
+      <p>Điểm luyện tập · {saved.at(-1)?.grade.total}/10</p>
+      <button className="button secondary" onClick={() => write(saved.at(-1)?.essay ?? '')}>Mở bài đã chấm</button></details>}
   </div>
 }

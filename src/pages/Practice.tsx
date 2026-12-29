@@ -87,7 +87,7 @@ export function Bank({ id, state, update }: { id: string; state: Progress; updat
   if (open) return <div className="view article-view">
     <a href={href('cau-hoi',String(open.chapter))} className="back-link"><ArrowLeft size={16}/>Ngân hàng câu hỏi</a>
     <PageTitle title={label(open)} intro={`${chapterLabel(open.chapter)} · ${open.difficulty}`}/>
-    <section className="panel article-panel">{'choices' in open ? <ObjectiveBox key={open.id} question={open} update={update}/> : <WrittenBox key={open.id} question={open} update={update}/>}</section>
+    <section className="panel article-panel">{'choices' in open ? <ObjectiveBox key={open.id} question={open} update={update}/> : <WrittenBox key={open.id} question={open} text={state.writtenDrafts?.[open.id]} saved={state.ai?.[open.id]} update={update}/>}</section>
   </div>
   const filtered = bankQuestions.filter((q) => (!chapter || q.chapter === Number(chapter)) && (!kind || q.kind === kind) &&
     (!difficulty || q.difficulty === difficulty) && (!status || (status === 'done' ? state.practices[q.id] : !state.practices[q.id])) &&
@@ -116,7 +116,7 @@ export function Bank({ id, state, update }: { id: string; state: Progress; updat
   </div>
 }
 
-export function Cases({ id,update }: { id: string; update: UpdateProgress }) {
+export function Cases({ id,state,update }: { id: string; state: Progress; update: UpdateProgress }) {
   const [chapter,setChapter] = useState('')
   const active = caseQuestions.find((q) => q.id === id)
   const priority = ['10','04','05','06','12','23']
@@ -127,7 +127,7 @@ export function Cases({ id,update }: { id: string; update: UpdateProgress }) {
   if (active) return <div className="view article-view">
     <a href={href('tinh-huong')} className="back-link"><ArrowLeft size={16}/>Phòng tình huống</a>
     <PageTitle title={active.topic} intro={chapterLabel(active.chapter)}/>
-    <section className="panel article-panel"><WrittenBox key={active.id} question={active} update={update}/></section>
+    <section className="panel article-panel"><WrittenBox key={active.id} question={active} text={state.writtenDrafts?.[active.id]} saved={state.ai?.[active.id]} update={update}/></section>
   </div>
   return <div className="view">
     <PageTitle title="Phòng tình huống" intro="Phân tích học liệu, công cụ, cách trình diễn và hiệu quả qua các kịch bản dạy học."/>

@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 
 function current() {
   const path = window.location.hash.replace(/^#\/?/, '')
-  const [route = '', id = ''] = path.split('/')
-  return { route, id }
+  const [route = '', id = '', detail = ''] = path.split('/')
+  return { route, id, detail }
 }
 
 export function useRoute() {
